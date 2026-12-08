@@ -8,13 +8,13 @@ if (!is_array($localConfig)) {
 }
 
 $readConfig = static function (string $environmentName, string $configName) use ($localConfig): ?string {
-    $environmentValue = getenv($environmentName);
-    if ($environmentValue !== false && $environmentValue !== '') {
-        return $environmentValue;
+    $localValue = $localConfig[$configName] ?? null;
+    if (is_string($localValue) && $localValue !== '') {
+        return $localValue;
     }
 
-    $localValue = $localConfig[$configName] ?? null;
-    return is_string($localValue) && $localValue !== '' ? $localValue : null;
+    $environmentValue = getenv($environmentName);
+    return $environmentValue !== false && $environmentValue !== '' ? $environmentValue : null;
 };
 
 return [
