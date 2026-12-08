@@ -1,0 +1,66 @@
+name: Deploy to Hostinger
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hostinger-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Publish website files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Normalize Hostinger FTP host
+        id: ftp-host
+        shell: bash
+        env:
+          HOSTINGER_HOST: ${{ secrets.HOSTINGER_HOST }}
+        run: |
+          if [[ -z "$HOSTINGER_HOST" ]]; then
+            echo "::error::HOSTINGER_HOST is not configured."
+            exit 1
+          fi
+
+          server="${HOSTINGER_HOST#ftp://}"
+          server="${server#ftps://}"
+          server="${server%/}"
+          if [[ "$server" == */* ]]; then
+            echo "::error::HOSTINGER_HOST must be a hostname or IP address, not a URL path."
+            exit 1
+          fi
+
+          printf 'server=%s\n' "$server" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy to Hostinger over FTPS
+        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65
+        with:
+          server: ${{ steps.ftp-host.outputs.server }}
+          username: ${{ secrets.HOSTINGER_USERNAME }}
+          password: ${{ secrets.HOSTINGER_PASSWORD }}
+          protocol: ftps
+          port: 21
+          security: strict
+          local-dir: ./
+          server-dir: public_html/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/.github/**
+            **/.gitignore
+            **/BACKOFFICE_SETUP.md
+            **/api/schema.sql
+            **/api/config.local.example.php
