@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 return [
-    'db_host' => 'localhost',
+    'db_host' => 'srv498.hstgr.io',
     'db_name' => 'your_hostinger_database',
     'db_user' => 'your_hostinger_database_user',
     'db_password' => 'replace_with_your_database_password',

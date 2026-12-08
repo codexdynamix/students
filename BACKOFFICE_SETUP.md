@@ -10,9 +10,9 @@ The workflow uses encrypted explicit FTPS on port 21. Hostinger presents an FTPS
 
 The deployment credentials are stored in GitHub Actions secrets (`HOSTINGER_HOST`, `HOSTINGER_USERNAME`, and `HOSTINGER_PASSWORD`). Never put their values in the repository.
 
-1. Create a MySQL database and database user in Hostinger. Grant the user access to that database.
+1. Create a MySQL database and database user in Hostinger. Grant the user access to that database. This site's Hostinger MySQL host is `srv498.hstgr.io`; the database uses port `3306`.
 2. Import `api/schema.sql` into the new database using Hostinger's database tools.
-3. Configure the API outside source control. Either set `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `BACKOFFICE_SETUP_KEY` as server environment variables, or copy `api/config.local.example.php` to `api/config.local.php` and replace every placeholder with private values. Use a randomly generated setup key of at least 32 characters. `api/config.local.php` is ignored by Git and denied by the API directory's `.htaccess`.
+3. Configure the API outside source control. Either set `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `BACKOFFICE_SETUP_KEY` as server environment variables, or copy `api/config.local.example.php` to `api/config.local.php` and replace the database name, user, password, and setup-key placeholders with the values from Hostinger. The example already uses this site's MySQL host, `srv498.hstgr.io`. Use a randomly generated setup key of at least 32 characters. `api/config.local.php` is ignored by Git and denied by the API directory's `.htaccess`.
 4. The GitHub workflow publishes the project files automatically. Confirm that HTTPS is active.
 5. Visit `backoffice.html`, enter the one-time setup key, and create an administrator password with at least 14 characters. Once the account exists, the setup endpoint refuses further account creation. Remove or rotate the setup key after initial setup.
 6. Sign in, review the bundled baseline, and choose **Save and publish changes**. Until saved, the database has no content row; the public site uses its bundled baseline.
