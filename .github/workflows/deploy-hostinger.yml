@@ -52,7 +52,7 @@ jobs:
           password: ${{ secrets.HOSTINGER_PASSWORD }}
           protocol: ftps
           port: 21
-          security: strict
+          security: loose
           local-dir: ./
           server-dir: public_html/
           exclude: |
