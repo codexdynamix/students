@@ -54,7 +54,7 @@ jobs:
           port: 21
           security: loose
           local-dir: ./
-          server-dir: public_html/
+          server-dir: ./
           exclude: |
             **/.git*
             **/.git*/**
