@@ -61,7 +61,3 @@ jobs:
             **/node_modules/**
             **/.github/**
             **/.gitignore
-            **/BACKOFFICE_SETUP.md
-            **/api/schema.sql
-            **/api/config.local.php
-            **/api/config.local.example.php

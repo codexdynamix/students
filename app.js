@@ -563,7 +563,7 @@ const defaultSiteContent = {
     agencyIntake: "Admission, enrollment, tuition, and academic decisions remain with the selected institution. Program records are a selected directory and must be reconfirmed for the current intake.",
     agencyFees: "Cigma's service-fee schedule, any institution-paid commission disclosure, and cancellation or refund terms have not been finalized for publication. They are separate from tuition and fees charged by institutions.",
     agencyFeesNext: "Before paying an agency fee, request a written quote and service agreement that states the amount, currency, scope, payment timing, commission arrangements, cancellation rules, and refund terms. Do not treat this directory as a fee agreement.",
-    agencyPrivacy: "This site has a content-management backoffice only; it does not have an application-intake backend. The readiness checklist runs in your browser and does not submit or store the selected program or checklist answers. No document upload, application tracking, or student account creation is available here.",
+    agencyPrivacy: "This public information site does not collect or store applications. The readiness checklist runs in your browser and does not submit or store the selected program or checklist answers. No document upload, application tracking, or student account creation is available here.",
     agencyLegal: "Agency legal entity details, registration jurisdiction, data-controller information, a privacy contact, and an agency contact channel have not been supplied. These must be published before collecting personal or application documents. Do not send sensitive records through this page.",
     agencySources: "Program facts are organized from official university and faculty pages and the national Study in Serbia catalogue. Living-cost figures are community-reported estimates from Numbeo. USD equivalents use ECB and National Bank of Serbia reference rates dated December 7, 2026. Pages were reviewed for this update on December 8, 2026; 2026/27 admissions dates are historical where indicated.",
     agencyContact: "Outbound institution links and institution contact details are intentionally omitted. This version is English-only. Student testimonials and graduate outcomes are not presented as verified unless separately documented and published with permission.",
@@ -621,7 +621,6 @@ const defaultSiteContent = {
   }
 };
 
-window.STUDY_SERBIA_DEFAULTS = JSON.parse(JSON.stringify(defaultSiteContent));
 let activeGeneralInfo = defaultSiteContent.generalInfo;
 
 function showContentStatus(message) {
@@ -778,19 +777,6 @@ function renderEditableSections(info) {
       return article;
     });
     benefitGrid.replaceChildren(...cards);
-  }
-}
-
-async function loadPublishedContent() {
-  try {
-    const response = await fetch("api/site-content.php", { cache: "no-store" });
-    if (!response.ok) throw new Error(`Content service returned HTTP ${response.status}.`);
-    const result = await response.json();
-    if (result.content) applyContentData(result.content);
-    else showContentStatus("Backoffice content is not initialized yet. Showing the bundled site data.");
-  } catch (error) {
-    console.warn("Could not load shared site content:", error);
-    showContentStatus("Shared backoffice data is unavailable. Showing bundled preview data; saved edits will not appear here until the PHP/MySQL service is configured.");
   }
 }
 
@@ -1213,14 +1199,15 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-loadPublishedContent().then(() => {
+try {
+  applyContentData(defaultSiteContent);
   renderEditableSections(activeGeneralInfo);
   populateFiltersAndReadiness();
   renderPrograms();
   renderCityBudgets();
   renderComparison();
-}).catch((error) => {
+} catch (error) {
   console.error("Could not initialize the public directory:", error);
   showContentStatus("The directory could not be initialized. Reload the page or contact the site administrator.");
-});
+}
 }
